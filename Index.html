@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>App Inglés</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+.contenedor {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    max-width: 420px;
+    margin: auto;
+    padding: 20px;
+}
+
+.nivel {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    margin: auto;
+}
+
+.bloqueado { background: #555; opacity: 0.5; }
+.activo { background: #22c55e; }
+.completado { background: #3b82f6; }
+
+#pantallaNivel {
+    display: none;
+    padding: 15px;
+}
+
+.pregunta {
+    background: #1e293b;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.opciones {
+    display: none;
+}
+
+.opcion {
+    margin: 5px;
+    padding: 8px;
+    background: #334155;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.correcto { background: green !important; }
+.incorrecto { background: red !important; }
+
+button {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Niveles</h1>
+
+<div class="contenedor" id="niveles"></div>
+
+<div id="pantallaNivel">
+    <h2 id="titulo"></h2>
+    <div id="contenido"></div>
+    <div id="preguntas"></div>
+
+    <button id="btnTerminar">Terminar nivel 🚀</button>
+    <button id="btnVolver">Volver</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+// 🔥 PROGRESO GUARDADO
+let desbloqueado = localStorage.getItem("nivel") 
+    ? parseInt(localStorage.getItem("nivel")) 
+    : 1;
+
+let nivelActual = 0;
+
+const cont = document.getElementById("niveles");
+const btnTerminar = document.getElementById("btnTerminar");
+const btnVolver = document.getElementById("btnVolver");
+
+/* BOTONES */
+btnTerminar.addEventListener("click", function(){
+    if(nivelActual === desbloqueado){
+        desbloqueado++;
+
+        // 💾 GUARDAR
+        localStorage.setItem("nivel", desbloqueado);
+
+        alert("Nivel desbloqueado 🎉");
+    }
+
+    volver();
+    render();
+});
+
+btnVolver.addEventListener("click", function(){
+    volver();
+});
+
+/* RENDER */
+function render(){
+    cont.innerHTML = "";
+
+    for(let i=1;i<=100;i++){
+        let n = document.createElement("div");
+        n.className = "nivel";
+
+        if(i < desbloqueado) n.classList.add("completado");
+        else if(i === desbloqueado) n.classList.add("activo");
+        else n.classList.add("bloqueado");
+
+        n.innerText = i;
+
+        n.addEventListener("click", function(){
+            if(i <= desbloqueado){
+                abrirNivel(i);
+            } else {
+                alert("Nivel bloqueado 🔒");
+            }
+        });
+
+        cont.appendChild(n);
+    }
+}
+
+/* ABRIR NIVEL */
+function abrirNivel(n){
+    nivelActual = n;
+
+    document.getElementById("niveles").style.display="none";
+    document.getElementById("pantallaNivel").style.display="block";
+
+    document.getElementById("titulo").innerText = "Nivel " + n;
+
+    document.getElementById("contenido").innerHTML = `
+    <h3>Fundamentos</h3>
+    <p>Sustantivo: palabra que nombra algo.</p>
+    <p>Verbo: palabra que indica acción.</p>
+    <p>Contenido nivel ${n} (edítalo)</p>
+    `;
+
+    generarPreguntas();
+}
+
+/* TEST */
+function generarPreguntas(){
+    const contPreg = document.getElementById("preguntas");
+    contPreg.innerHTML = "";
+
+    let total = Math.floor(Math.random()*6)+10;
+
+    for(let i=0;i<total;i++){
+        let p = document.createElement("div");
+        p.className="pregunta";
+        p.innerText="Pregunta " + (i+1);
+
+        let opciones = document.createElement("div");
+        opciones.className="opciones";
+
+        let correcta = Math.floor(Math.random()*3);
+
+        for(let j=0;j<3;j++){
+            let op = document.createElement("div");
+            op.className="opcion";
+            op.innerText="Respuesta " + (j+1);
+
+            op.addEventListener("click", function(e){
+                e.stopPropagation();
+
+                let todas = op.parentElement.children;
+                for(let x of todas){
+                    x.classList.remove("correcto","incorrecto");
+                }
+
+                if(j === correcta){
+                    op.classList.add("correcto");
+                } else {
+                    op.classList.add("incorrecto");
+                }
+            });
+
+            opciones.appendChild(op);
+        }
+
+        p.addEventListener("click", function(){
+            opciones.style.display = opciones.style.display==="block"?"none":"block";
+        });
+
+        contPreg.appendChild(p);
+        contPreg.appendChild(opciones);
+    }
+}
+
+/* VOLVER */
+function volver(){
+    document.getElementById("pantallaNivel").style.display="none";
+    document.getElementById("niveles").style.display="grid";
+}
+
+/* INICIAR */
+render();
+
+});
+</script>
+
+</body>
+</html>
